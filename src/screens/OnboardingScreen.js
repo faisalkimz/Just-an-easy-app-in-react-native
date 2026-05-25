@@ -18,22 +18,22 @@ const { width, height } = Dimensions.get('window');
 const SLIDES = [
   {
     id: '1',
-    title: 'Your Market, Without\nthe Hassle',
-    description: 'Fresh groceries delivered straight to your doorstep in minutes.',
-    image: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=700&q=80',
+    title: 'Fresh Groceries,\nDelivered to You',
+    description: 'Shop from local markets and supermarkets across Kampala. Get everything you need delivered straight to your door.',
+    image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80',
     progress: 0.33,
   },
   {
     id: '2',
-    title: 'Food & Groceries Right\nWhen You Want It',
-    description: 'Order from your favourite local restaurants and get it delivered fast.',
-    image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80',
+    title: 'Your Favourite Meals\nFrom Top Restaurants',
+    description: 'Order from the best restaurants in town. From local Ugandan dishes to international cuisine — we bring it to you.',
+    image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=80',
     progress: 0.66,
   },
   {
     id: '3',
-    title: 'Order alone or with\nsquad',
-    description: "Create group orders so everyone gets their own food and you pay once... 'send your aza' wahala.",
+    title: 'Order Together,\nSplit with Ease',
+    description: 'Create group orders with friends or colleagues. Everyone picks their own meal, you pay once, and we split it fairly.',
     image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80',
     progress: 1.0,
   },
@@ -87,6 +87,7 @@ export default function OnboardingScreen({ navigation }) {
           <View style={styles.slideImageContainer}>
             <Image source={{ uri: item.image }} style={styles.slideImage} />
             <View style={styles.imageOverlay} />
+            <View style={styles.imageFade} />
           </View>
         )}
       />
@@ -150,7 +151,15 @@ const styles = StyleSheet.create({
   },
   imageOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+    backgroundColor: 'rgba(0, 0, 0, 0.15)',
+  },
+  imageFade: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 120,
+    backgroundColor: 'rgba(0, 0, 0, 0.35)',
   },
   bottomCard: {
     position: 'absolute',
@@ -178,18 +187,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    fontSize: 27,
+    fontSize: 30,
     fontWeight: TYPOGRAPHY.weights.black,
     color: COLORS.white,
     fontFamily: TYPOGRAPHY.fontFamily,
-    lineHeight: 34,
+    lineHeight: 38,
   },
   description: {
-    fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.85)',
+    fontSize: 16,
+    color: 'rgba(255, 255, 255, 0.9)',
     fontFamily: TYPOGRAPHY.fontFamily,
-    lineHeight: 22,
-    marginTop: 8,
+    lineHeight: 26,
+    marginTop: 10,
   },
   controlsRow: {
     flexDirection: 'row',

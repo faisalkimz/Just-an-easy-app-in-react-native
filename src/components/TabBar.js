@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Dimensions, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SHADOWS } from '../styles/theme';
 
@@ -10,6 +10,7 @@ const TAB_ICONS = {
   Search: { icon: 'search-outline', activeIcon: 'search' },
   Group: { icon: 'people-outline', activeIcon: 'people' },
   Cart: { icon: 'cart-outline', activeIcon: 'cart' },
+  Chat: { icon: 'chatbubble-ellipses-outline', activeIcon: 'chatbubble-ellipses' },
   Profile: { icon: 'person-outline', activeIcon: 'person' },
 };
 
@@ -58,18 +59,13 @@ export default function TabBar({ state, descriptors, navigation }) {
 
 const styles = StyleSheet.create({
   container: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    paddingBottom: 16,
+    backgroundColor: COLORS.background,
+    paddingBottom: Platform.OS === 'ios' ? 28 : 8,
     paddingHorizontal: 20,
+    paddingTop: 8,
   },
   tabBar: {
     flexDirection: 'row',
-    width: width - 40,
     height: 64,
     backgroundColor: COLORS.white,
     borderRadius: 32,

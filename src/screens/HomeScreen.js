@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,29 +9,33 @@ import {
   TextInput,
   Modal,
   FlatList,
-  Alert,
+  Animated,
+  SafeAreaView,
+  Platform,
+  StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, TYPOGRAPHY, SPACING, SHADOWS, BORDER_RADIUS, LOCALIZATION } from '../styles/theme';
+import { COLORS, TYPOGRAPHY, SPACING, SHADOWS, BORDER_RADIUS } from '../styles/theme';
+import AnimatedPressable from '../components/AnimatedPressable';
 
 const MY_ORDERS = [
   {
     id: '1',
     name: 'Chicken Republic',
     item: 'Express combo',
-    image: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=350&q=80', // Fried chicken
+    image: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=350&q=80',
   },
   {
     id: '2',
     name: 'Item 7 (Go)',
     item: 'Rice and Chicken',
-    image: 'https://images.unsplash.com/photo-1600490036275-35f5f1656891?auto=format&fit=crop&w=350&q=80', // Rice & Chicken
+    image: 'https://images.unsplash.com/photo-1600490036275-35f5f1656891?auto=format&fit=crop&w=350&q=80',
   },
   {
     id: '3',
     name: 'Item 7 (Go)',
     item: 'Shawarma',
-    image: 'https://images.unsplash.com/photo-1626700051175-6518c4793f4f?auto=format&fit=crop&w=350&q=80', // Shawarma
+    image: 'https://images.unsplash.com/photo-1626700051175-6518c4793f4f?auto=format&fit=crop&w=350&q=80',
   },
 ];
 
@@ -43,17 +47,37 @@ const CATEGORIES = [
 ];
 
 const KAMPALA_LOCATIONS = [
-  '47 Ladoke Akintola St, Kampala',
-  'Plot 12 Nakasero Hill Rd, Kampala',
-  'Kisementi Square, Acacia, Kampala',
-  'Plot 25 Jinja Rd, Kampala',
+  'Acacia Mall, Kampala',
+  'Nakasero Market, Kampala',
+  'Kisementi, Bukoto, Kampala',
+  'Lugogo Bypass, Kampala',
   'Ggaba Rd, Kabalagala, Kampala',
+  'Wandegeya, Kampala',
+  'Ntinda Shopping Complex, Kampala',
+  'Bwaise, Kampala',
 ];
 
 export default function HomeScreen({ navigation }) {
   const [selectedLocation, setSelectedLocation] = useState(KAMPALA_LOCATIONS[0]);
   const [locationModalVisible, setLocationModalVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(30)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
 
   const handleLocationSelect = (loc) => {
     setSelectedLocation(loc);
@@ -61,17 +85,11 @@ export default function HomeScreen({ navigation }) {
   };
 
   const handleBellPress = () => {
-    Alert.alert('Notifications', 'You have no new notifications at the moment.', [
-      { text: 'Okay', style: 'cancel' }
-    ]);
+    navigation.navigate('Notifications');
   };
 
   const handleBannerPress = () => {
-    Alert.alert(
-      'Black Friday Offer',
-      'Celebrate Black Friday with Foodsol! Get 40% OFF on all group orders from Nov 1st - 18th.',
-      [{ text: 'Order Now', onPress: () => navigation.navigate('Search', { screen: 'Restaurants' }) }, { text: 'Close', style: 'cancel' }]
-    );
+    navigation.navigate('Search', { screen: 'Restaurants' });
   };
 
   const handleCategoryPress = (catId) => {
@@ -86,31 +104,37 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      {/* Header Container */}
-      <View style={styles.header}>
-        {/* Location Dropdown Selector Row */}
-        <TouchableOpacity
-          onPress={() => setLocationModalVisible(true)}
-          style={styles.locationContainer}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="location" size={18} color={COLORS.white} />
-          <Text style={styles.locationText} numberOfLines={1}>
-            {selectedLocation}
-          </Text>
-          <Ionicons name="chevron-down" size={16} color={COLORS.white} />
-        </TouchableOpacity>
+      {/* Header Container — SafeAreaView prevents dynamic island overlap */}
+      <View style={styles.headerBackground}>
+        <SafeAreaView style={styles.header}>
+          {/* Location Dropdown Selector Row */}
+          <TouchableOpacity
+            onPress={() => setLocationModalVisible(true)}
+            style={styles.locationContainer}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="location" size={18} color={COLORS.white} />
+            <Text style={styles.locationText} numberOfLines={1}>
+              {selectedLocation}
+            </Text>
+            <Ionicons name="chevron-down" size={16} color={COLORS.white} />
+          </TouchableOpacity>
 
-        {/* Bell Badge Notification Icon */}
-        <TouchableOpacity onPress={handleBellPress} style={styles.bellButton} activeOpacity={0.7}>
+          {/* Bell Badge Notification Icon */}
+          <TouchableOpacity onPress={handleBellPress} style={styles.bellButton} activeOpacity={0.7}>
           <View style={styles.bellWrapper}>
             <Ionicons name="notifications-outline" size={24} color={COLORS.white} />
             <View style={styles.bellBadge} />
           </View>
         </TouchableOpacity>
+        </SafeAreaView>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollBody}>
+      <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollBody}
+        style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
+      >
         {/* Search Bar Section */}
         <View style={styles.searchSection}>
           <View style={styles.searchContainer}>
@@ -139,12 +163,13 @@ export default function HomeScreen({ navigation }) {
           contentContainerStyle={styles.ordersScroll}
         >
           {MY_ORDERS.map((order) => (
-            <TouchableOpacity
+            <AnimatedPressable
               key={order.id}
               style={styles.orderCard}
-              activeOpacity={0.9}
               onPress={() => navigation.navigate('Search', { screen: 'Restaurants' })}
+              scaleTo={0.97}
             >
+              <Image source={{ uri: order.image }} style={styles.orderImage} />
               <View style={styles.orderInfo}>
                 <Text style={styles.orderTitle} numberOfLines={1}>
                   {order.name}
@@ -153,15 +178,15 @@ export default function HomeScreen({ navigation }) {
                   {order.item}
                 </Text>
               </View>
-            </TouchableOpacity>
+            </AnimatedPressable>
           ))}
         </ScrollView>
 
         {/* Black Friday Promotional Banner Card */}
-        <TouchableOpacity
+        <AnimatedPressable
           style={styles.promoBanner}
-          activeOpacity={0.95}
           onPress={handleBannerPress}
+          scaleTo={0.98}
         >
           <View style={styles.promoTextCol}>
             <Text style={styles.promoLabel}>Black Friday Offer</Text>
@@ -173,14 +198,13 @@ export default function HomeScreen({ navigation }) {
             </View>
           </View>
 
-          {/* Banner Character Image */}
           <View style={styles.promoImageCol}>
             <Image
-              source={{ uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80' }} // Smiling woman eating Unsplash
+              source={{ uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80' }}
               style={styles.promoImage}
             />
           </View>
-        </TouchableOpacity>
+        </AnimatedPressable>
 
         {/* Categories Section */}
         <View style={styles.sectionHeader}>
@@ -193,17 +217,17 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.categoriesGrid}>
           {CATEGORIES.map((cat) => {
             return (
-              <TouchableOpacity
+              <AnimatedPressable
                 key={cat.id}
                 style={styles.categoryCard}
-                activeOpacity={0.8}
                 onPress={() => handleCategoryPress(cat.id)}
+                scaleTo={0.93}
               >
                 <View style={[styles.categoryIconBg, { backgroundColor: cat.bg }]}>
                   <Ionicons name={cat.icon} size={24} color={cat.color} />
                 </View>
                 <Text style={styles.categoryName}>{cat.name}</Text>
-              </TouchableOpacity>
+              </AnimatedPressable>
             );
           })}
         </View>
@@ -213,11 +237,10 @@ export default function HomeScreen({ navigation }) {
           <Text style={styles.sectionTitle}>Featured</Text>
         </View>
 
-        {/* Minimal Featured Placeholder (Promoting Quick Clicks) */}
-        <TouchableOpacity
+        <AnimatedPressable
           style={styles.featuredCard}
-          activeOpacity={0.9}
           onPress={() => navigation.navigate('Search', { screen: 'Restaurants' })}
+          scaleTo={0.98}
         >
           <Image
             source={{ uri: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80' }}
@@ -227,8 +250,8 @@ export default function HomeScreen({ navigation }) {
             <Text style={styles.featuredTitle}>Explore Kampala's Best Cuisine</Text>
             <Text style={styles.featuredSubtitle}>Fresh, fast, and delivered on-demand</Text>
           </View>
-        </TouchableOpacity>
-      </ScrollView>
+        </AnimatedPressable>
+      </Animated.ScrollView>
 
       {/* Address Selection Dropdown Modal */}
       <Modal
@@ -284,8 +307,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  header: {
+  headerBackground: {
     backgroundColor: COLORS.primary,
+  },
+  header: {
     height: 70,
     flexDirection: 'row',
     alignItems: 'center',

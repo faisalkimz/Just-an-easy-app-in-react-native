@@ -1,34 +1,55 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   Alert,
-  Dimensions,
+  Animated,
+  StatusBar,
+  SafeAreaView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, TYPOGRAPHY, SPACING, SHADOWS, BORDER_RADIUS } from '../styles/theme';
-
-const { width } = Dimensions.get('window');
+import AnimatedPressable from '../components/AnimatedPressable';
 
 export default function GroupInviteScreen({ navigation }) {
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(20)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
   const handleCopyCode = () => {
     Alert.alert('Code Copied!', 'Group code "588787" has been copied to your clipboard. Send it to your squad!');
   };
 
   return (
     <View style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={24} color={COLORS.textDark} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Group Order</Text>
-        <View style={styles.headerPlaceholder} />
+      <View style={styles.headerBackground}>
+        <SafeAreaView style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+            <Ionicons name="arrow-back" size={24} color={COLORS.textDark} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Group Order</Text>
+          <View style={styles.headerPlaceholder} />
+        </SafeAreaView>
       </View>
 
-      <View style={styles.content}>
+      <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
         <Text style={styles.groupTitle}>Lunch with Tunde & Co</Text>
 
         {/* QR Code Container Mockup matching Screenshot 2 (Left Phone) */}
@@ -77,23 +98,22 @@ export default function GroupInviteScreen({ navigation }) {
 
         {/* Primary Screen Actions */}
         <View style={styles.actionBlock}>
-          <TouchableOpacity
+          <AnimatedPressable
             style={styles.primaryBtn}
-            activeOpacity={0.9}
             onPress={() => navigation.navigate('Cart', { screen: 'GroupSplit' })}
           >
             <Text style={styles.primaryBtnText}>Create Group Order</Text>
-          </TouchableOpacity>
+          </AnimatedPressable>
 
-          <TouchableOpacity
+          <AnimatedPressable
             style={styles.secondaryBtn}
-            activeOpacity={0.8}
-            onPress={() => Alert.alert('Join Order', 'Enter code dialog prompted.')}
+            onPress={() => navigation.getParent()?.navigate('JoinOrder')}
+            scaleTo={0.97}
           >
             <Text style={styles.secondaryBtnText}>Join Group Order</Text>
-          </TouchableOpacity>
+          </AnimatedPressable>
         </View>
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -103,8 +123,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  header: {
+  headerBackground: {
     backgroundColor: COLORS.white,
+  },
+  header: {
     height: 70,
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,63 +1,70 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Alert,
+  Animated,
+  SafeAreaView,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, TYPOGRAPHY, SPACING, SHADOWS, BORDER_RADIUS, LOCALIZATION } from '../styles/theme';
+import AnimatedPressable from '../components/AnimatedPressable';
 
 export default function GroupSplitScreen({ navigation }) {
-  const [selectedOption, setSelectedOption] = useState('own'); // 'own' | 'all' | 'equal'
+  const [selectedOption, setSelectedOption] = useState('own');
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(20)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
 
   const handleCheckout = () => {
     let finalAmount = 4200;
-    let paymentDesc = 'your own order';
     
     if (selectedOption === 'all') {
       finalAmount = 20400;
-      paymentDesc = 'the entire group orders';
     } else if (selectedOption === 'equal') {
       finalAmount = 20600;
-      paymentDesc = 'an equal split share';
     }
 
-    Alert.alert(
-      'Confirm Payment',
-      `You are about to checkout paying ${LOCALIZATION.formatCurrency(finalAmount)} for ${paymentDesc}. Continue?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Pay & Order', 
-          onPress: () => {
-            Alert.alert(
-              '🎉 Order Placed!',
-              `Your payment of ${LOCALIZATION.formatCurrency(finalAmount)} was successful. The kitchen has started preparing the squad's food!`,
-              [{ text: 'Woohoo!', onPress: () => navigation.getParent()?.navigate('Home') }]
-            );
-          } 
-        }
-      ]
-    );
+    navigation.navigate('OrderSuccess', { totalAmount: finalAmount });
   };
 
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={24} color={COLORS.textDark} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Set Who Pays</Text>
-        <TouchableOpacity onPress={() => navigation.getParent()?.navigate('Home')} style={styles.cancelButton} activeOpacity={0.7}>
-          <Text style={styles.cancelText}>Cancel</Text>
-        </TouchableOpacity>
+      <View style={styles.headerBackground}>
+        <SafeAreaView style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+            <Ionicons name="arrow-back" size={24} color={COLORS.textDark} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Set Who Pays</Text>
+          <TouchableOpacity onPress={() => navigation.getParent()?.navigate('Home')} style={styles.cancelButton} activeOpacity={0.7}>
+            <Text style={styles.cancelText}>Cancel</Text>
+          </TouchableOpacity>
+        </SafeAreaView>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollBody}>
+      <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollBody}
+        style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
+      >
         {/* Stepper Progress Bar (Screenshot 2, Middle Phone) */}
         <View style={styles.stepperContainer}>
           <View style={styles.stepItem}>
@@ -176,26 +183,25 @@ export default function GroupSplitScreen({ navigation }) {
             </Text>
           </TouchableOpacity>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       {/* Bottom Action Row matching Screenshot 2 */}
       <View style={styles.bottomActions}>
-        <TouchableOpacity
+        <AnimatedPressable
           style={styles.unlockBtn}
-          activeOpacity={0.8}
           onPress={() => navigation.goBack()}
+          scaleTo={0.97}
         >
           <Ionicons name="lock-open-outline" size={16} color={COLORS.primary} style={styles.btnIcon} />
           <Text style={styles.unlockBtnText}>Unlock Order</Text>
-        </TouchableOpacity>
+        </AnimatedPressable>
 
-        <TouchableOpacity
+        <AnimatedPressable
           style={styles.checkoutBtn}
-          activeOpacity={0.9}
           onPress={handleCheckout}
         >
           <Text style={styles.checkoutBtnText}>Checkout</Text>
-        </TouchableOpacity>
+        </AnimatedPressable>
       </View>
     </View>
   );
@@ -206,8 +212,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  header: {
+  headerBackground: {
     backgroundColor: COLORS.white,
+  },
+  header: {
     height: 70,
     flexDirection: 'row',
     alignItems: 'center',
@@ -215,7 +223,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.borderLight,
-    ...SHADOWS.sm,
   },
   backButton: {
     padding: SPACING.xs,

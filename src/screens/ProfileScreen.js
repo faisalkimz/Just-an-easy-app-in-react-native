@@ -7,18 +7,20 @@ import {
   TouchableOpacity,
   Image,
   Alert,
+  SafeAreaView,
+  StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, TYPOGRAPHY, SPACING, SHADOWS, BORDER_RADIUS } from '../styles/theme';
 
 const PROFILE_MENU = [
-  { icon: 'person-outline', label: 'Personal Information', color: '#3B82F6' },
-  { icon: 'location-outline', label: 'Saved Addresses', color: '#10B981' },
-  { icon: 'card-outline', label: 'Payment Methods', color: '#8B5CF6' },
-  { icon: 'receipt-outline', label: 'Order History', color: '#F59E0B' },
-  { icon: 'heart-outline', label: 'Favorites', color: '#EF4444' },
-  { icon: 'settings-outline', label: 'Settings', color: '#6B7280' },
-  { icon: 'help-circle-outline', label: 'Help & Support', color: '#6366F1' },
+  { icon: 'person-outline', label: 'Personal Information', color: '#3B82F6', screen: 'ProfileInfo' },
+  { icon: 'location-outline', label: 'Saved Addresses', color: '#10B981', screen: 'SavedAddresses' },
+  { icon: 'card-outline', label: 'Payment Methods', color: '#8B5CF6', screen: 'PaymentMethods' },
+  { icon: 'receipt-outline', label: 'Order History', color: '#F59E0B', screen: 'OrderHistory' },
+  { icon: 'heart-outline', label: 'Favorites', color: '#EF4444', screen: 'Favorites' },
+  { icon: 'settings-outline', label: 'Settings', color: '#6B7280', screen: 'Settings' },
+  { icon: 'help-circle-outline', label: 'Help & Support', color: '#6366F1', screen: 'HelpSupport' },
 ];
 
 export default function ProfileScreen({ navigation }) {
@@ -39,8 +41,11 @@ export default function ProfileScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Profile</Text>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+      <View style={styles.headerBackground}>
+        <SafeAreaView style={styles.header}>
+          <Text style={styles.headerTitle}>Profile</Text>
+        </SafeAreaView>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollBody}>
@@ -82,7 +87,7 @@ export default function ProfileScreen({ navigation }) {
               key={index}
               style={[styles.menuItem, index < PROFILE_MENU.length - 1 && styles.menuItemBorder]}
               activeOpacity={0.7}
-              onPress={() => Alert.alert(item.label, 'Coming soon!')}
+              onPress={() => navigation.navigate(item.screen)}
             >
               <View style={[styles.menuIcon, { backgroundColor: item.color + '15' }]}>
                 <Ionicons name={item.icon} size={20} color={item.color} />
@@ -107,8 +112,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  header: {
+  headerBackground: {
     backgroundColor: COLORS.primary,
+  },
+  header: {
     height: 70,
     flexDirection: 'row',
     alignItems: 'center',

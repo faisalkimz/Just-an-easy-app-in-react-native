@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,13 +6,15 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
-  Alert,
   Modal,
   Image,
+  Animated,
+  SafeAreaView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, TYPOGRAPHY, SPACING, SHADOWS, BORDER_RADIUS, LOCALIZATION } from '../styles/theme';
 import RestaurantCard from '../components/RestaurantCard';
+import AnimatedPressable from '../components/AnimatedPressable';
 
 const INITIAL_RESTAURANTS = [
   {
@@ -74,25 +76,38 @@ const GROUP_MEMBERS = [
 
 export default function RestaurantScreen({ navigation }) {
   const [restaurants, setRestaurants] = useState(INITIAL_RESTAURANTS);
-  const [activeSubTab, setActiveSubTab] = useState('all'); // 'all' | 'favorites' | 'picked'
+  const [activeSubTab, setActiveSubTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [groupModalVisible, setGroupModalVisible] = useState(false);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(20)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
 
   const handleSubTabPress = (tab) => {
     setActiveSubTab(tab);
   };
 
   const handleGroupCartPress = () => {
-    navigation.navigate('Cart', { screen: 'GroupCart' });
+    setGroupModalVisible(true);
   };
 
   const handleCheckout = () => {
     setGroupModalVisible(false);
-    Alert.alert(
-      'Checkout Successful!',
-      `Your group order of ${LOCALIZATION.formatCurrency(12000)} has been placed! Sit back while we prepare it.`,
-      [{ text: 'Great!', onPress: () => navigation.goBack() }]
-    );
+    navigation.navigate('OrderSuccess', { totalAmount: 12000 });
   };
 
   // Filter restaurants list based on search and active tab
@@ -108,13 +123,14 @@ export default function RestaurantScreen({ navigation }) {
   return (
     <View style={styles.container}>
       {/* Top Banner Header Section */}
-      <View style={styles.header}>
+      <View style={styles.headerBackground}>
+        <SafeAreaView style={styles.header}>
         {/* Delivering Location */}
         <TouchableOpacity style={styles.deliveringContainer} activeOpacity={0.7}>
           <Text style={styles.deliveringLabel}>Delivering to</Text>
           <View style={styles.deliveringLocationRow}>
             <Text style={styles.locationText} numberOfLines={1}>
-              47 Ladoke Akintola St...
+              Acacia Mall, Kampala
             </Text>
             <Ionicons name="chevron-down" size={14} color={COLORS.white} />
           </View>
@@ -124,9 +140,14 @@ export default function RestaurantScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.cancelButton} activeOpacity={0.7}>
           <Text style={styles.cancelText}>Cancel</Text>
         </TouchableOpacity>
+        </SafeAreaView>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollBody}>
+      <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollBody}
+        style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
+      >
         {/* Search Bar */}
         <View style={styles.searchSection}>
           <View style={styles.searchContainer}>
@@ -216,15 +237,14 @@ export default function RestaurantScreen({ navigation }) {
             </View>
           )}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
-      {/* Floating Group Cart Banner (Exactly matching the Right Phone mockup) */}
-      <TouchableOpacity
+      {/* Floating Group Cart Banner */}
+      <AnimatedPressable
         style={styles.floatingGroupCart}
-        activeOpacity={0.9}
         onPress={handleGroupCartPress}
+        scaleTo={0.97}
       >
-        {/* Left Side: Avatar stack & Group info */}
         <View style={styles.groupCartLeft}>
           <View style={styles.cartIconCircle}>
             <Ionicons name="cart" size={20} color={COLORS.primary} />
@@ -236,12 +256,11 @@ export default function RestaurantScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Right Side: Total Amount */}
         <View style={styles.groupCartRight}>
           <Text style={styles.totalLabel}>Total Amount</Text>
           <Text style={styles.totalValue}>{LOCALIZATION.formatCurrency(12000)}</Text>
         </View>
-      </TouchableOpacity>
+      </AnimatedPressable>
 
       {/* Group Cart Details Modal */}
       <Modal
@@ -295,13 +314,12 @@ export default function RestaurantScreen({ navigation }) {
             </View>
 
             {/* Checkout Button */}
-            <TouchableOpacity
+            <AnimatedPressable
               style={styles.checkoutButton}
-              activeOpacity={0.9}
               onPress={handleCheckout}
             >
               <Text style={styles.checkoutText}>Checkout & Pay Shillings</Text>
-            </TouchableOpacity>
+            </AnimatedPressable>
           </View>
         </View>
       </Modal>
@@ -314,8 +332,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  header: {
+  headerBackground: {
     backgroundColor: COLORS.primary,
+  },
+  header: {
     height: 70,
     flexDirection: 'row',
     alignItems: 'center',

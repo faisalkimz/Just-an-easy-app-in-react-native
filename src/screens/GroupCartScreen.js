@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,11 +6,33 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  Animated,
+  SafeAreaView,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, TYPOGRAPHY, SPACING, SHADOWS, BORDER_RADIUS, LOCALIZATION } from '../styles/theme';
+import AnimatedPressable from '../components/AnimatedPressable';
 
 export default function GroupCartScreen({ navigation }) {
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(20)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
+
   const [members, setMembers] = useState([
     { id: '1', name: 'You (Host)', initial: 'O', status: 'Ordering', isHost: true },
     { id: '2', name: 'Maryam', initial: 'M', status: 'Ready', isHost: false },
@@ -31,23 +53,29 @@ export default function GroupCartScreen({ navigation }) {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.flex}>
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={24} color={COLORS.textDark} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Group Cart</Text>
-        <TouchableOpacity 
-          onPress={() => Alert.alert('Options', 'Group settings and sharing options')} 
-          style={styles.headerRight}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="ellipsis-horizontal" size={24} color={COLORS.textDark} />
-        </TouchableOpacity>
+      <View style={styles.headerBackground}>
+        <SafeAreaView style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+            <Ionicons name="arrow-back" size={24} color={COLORS.textDark} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Group Cart</Text>
+          <TouchableOpacity 
+            onPress={() => Alert.alert('Options', 'Group settings and sharing options')} 
+            style={styles.headerRight}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="ellipsis-horizontal" size={24} color={COLORS.textDark} />
+          </TouchableOpacity>
+        </SafeAreaView>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollBody}>
+      <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollBody}
+        style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
+      >
         {/* Stepper Progress Bar (Screenshot 2, Right Phone) */}
         <View style={styles.stepperContainer}>
           <View style={styles.stepItem}>
@@ -147,27 +175,26 @@ export default function GroupCartScreen({ navigation }) {
             <Text style={styles.totalValue}>{LOCALIZATION.formatCurrency(20400)}</Text>
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       {/* Persistent Bottom Controls */}
       <View style={styles.bottomActions}>
-        <TouchableOpacity 
-          style={styles.primaryBtn} 
-          activeOpacity={0.9}
+        <AnimatedPressable
+          style={styles.primaryBtn}
           onPress={() => navigation.navigate('GroupSplit')}
         >
           <Ionicons name="lock-closed" size={18} color={COLORS.white} style={styles.btnIcon} />
           <Text style={styles.primaryBtnText}>Lock Order & Split Bill</Text>
-        </TouchableOpacity>
+        </AnimatedPressable>
 
-        <TouchableOpacity 
-          style={styles.secondaryBtn} 
-          activeOpacity={0.8}
+        <AnimatedPressable
+          style={styles.secondaryBtn}
           onPress={() => navigation.goBack()}
+          scaleTo={0.97}
         >
           <Ionicons name="add" size={20} color={COLORS.primary} style={styles.btnIcon} />
           <Text style={styles.secondaryBtnText}>Invite More Friends</Text>
-        </TouchableOpacity>
+        </AnimatedPressable>
       </View>
     </View>
   );
@@ -178,8 +205,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  header: {
+  flex: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  headerBackground: {
     backgroundColor: COLORS.white,
+  },
+  header: {
     height: 70,
     flexDirection: 'row',
     alignItems: 'center',
@@ -202,7 +235,7 @@ const styles = StyleSheet.create({
     padding: SPACING.xs,
   },
   scrollBody: {
-    paddingBottom: 160,
+    paddingBottom: SPACING.xl,
   },
   // Stepper styles
   stepperContainer: {
@@ -425,13 +458,9 @@ const styles = StyleSheet.create({
   },
   // Bottom action sheet layout
   bottomActions: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     backgroundColor: COLORS.white,
     paddingTop: SPACING.md,
-    paddingBottom: SPACING.safeAreaBottom,
+    paddingBottom: Platform.OS === 'ios' ? 28 : SPACING.lg,
     paddingHorizontal: SPACING.lg,
     borderTopWidth: 1,
     borderTopColor: COLORS.borderLight,

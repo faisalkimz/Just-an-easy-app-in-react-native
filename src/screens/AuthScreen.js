@@ -227,7 +227,7 @@ export default function AuthScreen({ navigation }) {
                     <Text style={styles.checkboxLabel}>Remember me</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity activeOpacity={0.7}>
+                  <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate('ForgotPassword')}>
                     <Text style={styles.forgotText}>Forgot Password</Text>
                   </TouchableOpacity>
                 </View>

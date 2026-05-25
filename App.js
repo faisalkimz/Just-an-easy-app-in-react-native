@@ -20,6 +20,18 @@ import GroupInviteScreen from './src/screens/GroupInviteScreen';
 import GroupCartScreen from './src/screens/GroupCartScreen';
 import GroupSplitScreen from './src/screens/GroupSplitScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import OrderSuccessScreen from './src/screens/OrderSuccessScreen';
+import NotificationScreen from './src/screens/NotificationScreen';
+import ProfileInfoScreen from './src/screens/ProfileInfoScreen';
+import SavedAddressesScreen from './src/screens/SavedAddressesScreen';
+import PaymentMethodsScreen from './src/screens/PaymentMethodsScreen';
+import OrderHistoryScreen from './src/screens/OrderHistoryScreen';
+import FavoritesScreen from './src/screens/FavoritesScreen';
+import SettingsScreen from './src/screens/SettingsScreen';
+import HelpSupportScreen from './src/screens/HelpSupportScreen';
+import JoinOrderScreen from './src/screens/JoinOrderScreen';
+import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
+import ChatScreen from './src/screens/ChatScreen';
 import TabBar from './src/components/TabBar';
 import { COLORS } from './src/styles/theme';
 
@@ -58,6 +70,7 @@ function MainTabs() {
       <Tab.Screen name="Search" component={SearchStackScreen} />
       <Tab.Screen name="Group" component={GroupInviteScreen} />
       <Tab.Screen name="Cart" component={CartStackScreen} />
+      <Tab.Screen name="Chat" component={ChatScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
@@ -81,6 +94,18 @@ export default function App() {
           <RootStack.Screen name="SupermarketDirectory" component={SupermarketDirectoryScreen} />
           <RootStack.Screen name="SupermarketShop" component={SupermarketShopScreen} />
           <RootStack.Screen name="ProductCategory" component={ProductCategoryScreen} />
+          <RootStack.Screen name="OrderSuccess" component={OrderSuccessScreen} />
+          <RootStack.Screen name="Notifications" component={NotificationScreen} />
+          <RootStack.Screen name="ProfileInfo" component={ProfileInfoScreen} />
+          <RootStack.Screen name="SavedAddresses" component={SavedAddressesScreen} />
+          <RootStack.Screen name="PaymentMethods" component={PaymentMethodsScreen} />
+          <RootStack.Screen name="OrderHistory" component={OrderHistoryScreen} />
+          <RootStack.Screen name="Favorites" component={FavoritesScreen} />
+          <RootStack.Screen name="Settings" component={SettingsScreen} />
+          <RootStack.Screen name="HelpSupport" component={HelpSupportScreen} />
+          <RootStack.Screen name="JoinOrder" component={JoinOrderScreen} />
+          <RootStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+          <RootStack.Screen name="Chat" component={ChatScreen} />
         </RootStack.Navigator>
       </NavigationContainer>
     </GestureHandlerRootView>

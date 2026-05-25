@@ -113,7 +113,7 @@ export const LOCALIZATION = {
   formatCurrency: (amount) => {
     return `USh ${amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
   },
-  defaultLocation: '47 Ladoke Akintola St, Kampala',
+  defaultLocation: 'Acacia Mall, Kampala',
 };
 
 export default {
